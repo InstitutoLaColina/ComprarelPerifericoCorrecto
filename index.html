@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TechHero: Periféricos | Aprendizaje y Tecnología</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b2b3b 0%, #1a4a5f 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', 'Segoe UI', monospace;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #0f2d3a;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.1);
+            padding: 15px 20px 20px 20px;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 28px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            background-color: #7ec8e0;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 10px;
+            color: #f9e7b3;
+            text-shadow: 2px 2px 0 #1e5555;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .player-name {
+            background: #f4c542;
+            padding: 6px 18px;
+            border-radius: 60px;
+            color: #1e2a2e;
+            font-size: 1.2rem;
+            box-shadow: inset 0 -2px 0 #b4621a, 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .level-badge {
+            background: #2e5a6b;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+        }
+
+        /* Panel de instrucciones MEJORADO - más visible */
+        .controls-info {
+            background: #0a1c1f;
+            padding: 5px 18px;
+            border-radius: 60px;
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #ffefc0;
+            backdrop-filter: blur(4px);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), 0 4px 8px rgba(0,0,0,0.3);
+            border: 1px solid #ffaa55;
+        }
+        .controls-info span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #122e33;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .key-icon {
+            background: #f4c542;
+            color: #1e2a2e;
+            padding: 3px 12px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: inset 0 -1px 0 #b4621a;
+            font-family: monospace;
+        }
+
+        /* Modales mejorados */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            font-family: 'Poppins', monospace;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-card {
+            background: linear-gradient(135deg, #fff9ef, #fff0df);
+            max-width: 550px;
+            width: 90%;
+            border-radius: 70px;
+            padding: 25px 30px;
+            text-align: center;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.4);
+            border: 2px solid #ffb347;
+        }
+
+        .robot-chat {
+            background: #1e2f3a;
+            border-radius: 60px;
+            padding: 20px;
+            margin: 15px 0;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 1px solid #ffaa44;
+        }
+        .robot-avatar {
+            font-size: 75px;
+            filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.3));
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%,100%{ transform: translateY(0); }
+            50%{ transform: translateY(-5px); }
+        }
+        .chat-text {
+            flex: 1;
+            background: #fef7e0;
+            border-radius: 40px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            text-align: left;
+            color: #1e2a2e;
+            border-left: 8px solid #ff914d;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .chat-text strong {
+            color: #ff6b2b;
+            font-size: 1.1rem;
+        }
+
+        .shopkeeper-chat {
+            background: linear-gradient(145deg, #8b5a2b, #6b3e1a);
+            border-radius: 60px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            color: white;
+        }
+        .shopkeeper-chat .chat-text {
+            background: #fff2cf;
+            color: #2c1a0c;
+        }
+
+        .btn-modal {
+            background: linear-gradient(90deg, #ff914d, #ff6b2b);
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 6px 0 #9b4b1a;
+            transition: 0.08s linear;
+            color: white;
+            letter-spacing: 1px;
+        }
+        .btn-modal:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #9b4b1a;
+        }
+
+        .shop-window {
+            background: #fdf8e7;
+            width: 95%;
+            max-width: 1200px;
+            max-height: 90vh;
+            border-radius: 60px;
+            overflow-y: auto;
+            border: 5px solid #ffaa44;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            animation: slideUp 0.3s;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .shelf-background {
+            background: #d9b382;
+            padding: 20px;
+            background-image: repeating-linear-gradient(90deg, #b87c48 0px, #b87c48 4px, #e7c094 4px, #e7c094 30px);
+        }
+
+        .products-shelf {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 25px;
+            background: rgba(50, 30, 10, 0.4);
+            padding: 30px;
+            border-radius: 60px;
+            margin-top: 10px;
+        }
+
+        .product-item {
+            background: #fffef7;
+            border-radius: 40px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 3px solid #f0bc6e;
+            box-shadow: 0 10px 0 #8b5a2b;
+            transition: 0.05s linear;
+        }
+        .product-item.selected {
+            background: #c8f0d1;
+            border: 3px solid #2e7d32;
+            transform: translateY(2px);
+            box-shadow: 0 6px 0 #1b5e20;
+        }
+        .product-icon {
+            font-size: 58px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+        }
+        .product-name {
+            font-weight: bold;
+            margin: 8px 0;
+            font-size: 1rem;
+        }
+        .product-price {
+            color: #1f6d1f;
+            font-weight: bold;
+            background: #e8f0e8;
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+        .shop-footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            background: #e7c99e;
+            border-radius: 0 0 60px 60px;
+        }
+        .message-area {
+            background: #ffecb3;
+            border-radius: 40px;
+            padding: 12px;
+            margin: 15px auto;
+            width: 90%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+        .final-message {
+            text-align: center;
+            padding: 40px;
+            background: radial-gradient(circle, #f9d976, #f39f86);
+            border-radius: 60px;
+        }
+        @media (max-width: 700px) {
+            .products-shelf { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+            .product-icon { font-size: 45px; }
+            .robot-avatar { font-size: 60px; }
+            .modal-card { padding: 20px; }
+            .robot-chat { flex-direction: column; text-align: center; }
+            .controls-info { font-size: 0.7rem; gap: 8px; padding: 5px 12px; }
+            .key-icon { padding: 2px 8px; font-size: 0.8rem; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="game-container">
+    <div class="info-panel">
+        <div class="player-name" id="playerNameDisplay">Estudiante</div>
+        <div class="level-badge" id="levelDisplay">Nivel 1: Ruta Electrónica</div>
+        <div class="controls-info">
+            <span>🎮 <span class="key-icon">←</span> <span class="key-icon">→</span> Mover</span>
+            <span>⭐ <span class="key-icon">↑</span> o <span class="key-icon">Espacio</span> Saltar</span>
+            <span>🪄 <span class="key-icon">↓</span> Agacharse</span>
+        </div>
+    </div>
+    <canvas id="gameCanvas" width="900" height="450"></canvas>
+</div>
+
+<script>
+    // ---------- CATÁLOGO DE PRODUCTOS ----------
+    const catalogoEntrada = [
+        { id: "in1", nombre: "Teclado Mecánico RGB", tipo: "entrada", precio: "$29.99", icono: "⌨️✨" },
+        { id: "in2", nombre: "Mouse Gamer", tipo: "entrada", precio: "$15.50", icono: "🖱️⚡" },
+        { id: "in3", nombre: "Micrófono Profesional", tipo: "entrada", precio: "$45.00", icono: "🎙️🎤" },
+        { id: "in4", nombre: "Cámara Web 4K", tipo: "entrada", precio: "$69.90", icono: "📷🔴" },
+        { id: "in5", nombre: "Escáner Digital", tipo: "entrada", precio: "$120.00", icono: "🖨️📄" },
+        { id: "in6", nombre: "Joystick Inalámbrico", tipo: "entrada", precio: "$39.99", icono: "🎮🕹️" },
+        { id: "in7", nombre: "Lápiz Digital", tipo: "entrada", precio: "$25.00", icono: "✍️🖌️" },
+        { id: "in8", nombre: "Lector QR/Códigos", tipo: "entrada", precio: "$55.00", icono: "📱🔍" },
+        { id: "in9", nombre: "Tableta Gráfica", tipo: "entrada", precio: "$89.00", icono: "🖌️💻" },
+        { id: "in10", nombre: "Sensor Huella Digital", tipo: "entrada", precio: "$79.99", icono: "🖐️🔒" }
+    ];
+    const catalogoSalida = [
+        { id: "out1", nombre: "Monitor 27'' 4K", tipo: "salida", precio: "$199.99", icono: "🖥️🖼️" },
+        { id: "out2", nombre: "Impresora Láser", tipo: "salida", precio: "$85.00", icono: "🖨️📃" },
+        { id: "out3", nombre: "Altavoz Bluetooth", tipo: "salida", precio: "$49.99", icono: "🔊🎵" },
+        { id: "out4", nombre: "Auriculares 7.1", tipo: "salida", precio: "$34.50", icono: "🎧🎙️" },
+        { id: "out5", nombre: "Proyector Full HD", tipo: "salida", precio: "$299.00", icono: "📽️🍿" },
+        { id: "out6", nombre: "Pantalla Táctil", tipo: "salida", precio: "$159.00", icono: "🖥️👆" },
+        { id: "out7", nombre: "Plotter Profesional", tipo: "salida", precio: "$450.00", icono: "📐✂️" },
+        { id: "out8", nombre: "Parlantes Estéreo", tipo: "salida", precio: "$64.99", icono: "🔊🎶" }
+    ];
+
+    function generarArticulosTienda(tipoRequerido, cantidadRequerida) {
+        let pool = [];
+        if (tipoRequerido === "entrada") {
+            let elegidosEntrada = [...catalogoEntrada].sort(() => 0.5 - Math.random()).slice(0, cantidadRequerida);
+            pool.push(...elegidosEntrada);
+            let neededSalida = 15 - cantidadRequerida;
+            let elegidosSalida = [...catalogoSalida].sort(() => 0.5 - Math.random()).slice(0, neededSalida);
+            pool.push(...elegidosSalida);
+        } else {
+            let elegidosSalida = [...catalogoSalida].sort(() => 0.5 - Math.random()).slice(0, cantidadRequerida);
+            pool.push(...elegidosSalida);
+            let neededEntrada = 15 - cantidadRequerida;
+            let elegidosEntrada = [...catalogoEntrada].sort(() => 0.5 - Math.random()).slice(0, neededEntrada);
+            pool.push(...elegidosEntrada);
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool;
+    }
+
+    // ---------- JUEGO DE PLATAFORMAS CON AGACHARSE ----------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let gameRunning = true;
+    let currentLevel = 1;
+    let playerName = "";
+    let animationId = null;
+
+    let platforms = [];
+    let enemies = [];
+    // El personaje tiene altura normal y agachado
+    const NORMAL_HEIGHT = 34;
+    const CROUCH_HEIGHT = 20;
+    let player = { 
+        x: 80, y: 0, vx: 0, vy: 0, 
+        width: 30, height: NORMAL_HEIGHT, 
+        grounded: false, facingRight: true,
+        crouching: false
+    };
+    let cameraX = 0;
+    let goalX = 0;
+    let levelWidth = 2500;
+    let waitingForShop = false;
+    let shopSequenceActive = false;
+
+    const keys = { left: false, right: false, jump: false, down: false };
+
+    function buildLevel1() {
+        platforms = []; enemies = [];
+        platforms.push({ x: 0, y: 420, w: levelWidth, h: 20 });
+        platforms.push({ x: 180, y: 370, w: 80, h: 18 }, { x: 400, y: 330, w: 80, h: 18 }, { x: 650, y: 360, w: 90, h: 18 });
+        platforms.push({ x: 880, y: 300, w: 70, h: 18 }, { x: 1150, y: 340, w: 100, h: 18 }, { x: 1450, y: 380, w: 80, h: 18 });
+        platforms.push({ x: 1750, y: 330, w: 80, h: 18 }, { x: 2000, y: 380, w: 100, h: 18 }, { x: 2200, y: 360, w: 80, h: 18 });
+        enemies.push({ x: 520, y: 392, w: 30, h: 30, dir: 1, speed: 1.1, range: 140, startX: 520, type: "virus" });
+        enemies.push({ x: 960, y: 270, w: 32, h: 32, dir: -1, speed: 1.3, range: 150, startX: 960, type: "hacker" });
+        enemies.push({ x: 1580, y: 350, w: 28, h: 28, dir: 1, speed: 1.4, range: 130, startX: 1580, type: "bug" });
+        enemies.push({ x: 2050, y: 352, w: 30, h: 30, dir: -1, speed: 1.2, range: 120, startX: 2050, type: "virus" });
+        goalX = 2350;
+        player.x = 70; player.y = 380;
+        player.height = NORMAL_HEIGHT;
+        player.crouching = false;
+    }
+
+    function buildLevel2() {
+        platforms = []; enemies = [];
+        platforms.push({ x: 0, y: 420, w: levelWidth, h: 20 });
+        platforms.push({ x: 150, y: 360, w: 90, h: 18 }, { x: 450, y: 310, w: 80, h: 18 }, { x: 780, y: 280, w: 70, h: 18 });
+        platforms.push({ x: 1050, y: 330, w: 100, h: 18 }, { x: 1350, y: 370, w: 80, h: 18 }, { x: 1700, y: 340, w: 90, h: 18 });
+        platforms.push({ x: 2000, y: 380, w: 100, h: 18 }, { x: 2250, y: 365, w: 80, h: 18 });
+        enemies.push({ x: 380, y: 390, w: 32, h: 32, dir: 1, speed: 1.4, range: 160, startX: 380, type: "hacker" });
+        enemies.push({ x: 860, y: 248, w: 30, h: 30, dir: -1, speed: 1.5, range: 140, startX: 860, type: "virus" });
+        enemies.push({ x: 1430, y: 340, w: 28, h: 28, dir: 1, speed: 1.3, range: 150, startX: 1430, type: "bug" });
+        enemies.push({ x: 1900, y: 350, w: 32, h: 32, dir: -1, speed: 1.2, range: 130, startX: 1900, type: "hacker" });
+        goalX = 2400;
+        player.x = 70; player.y = 380;
+        player.height = NORMAL_HEIGHT;
+        player.crouching = false;
+    }
+
+    function loadLevel(level) {
+        if (level === 1) buildLevel1();
+        else buildLevel2();
+        gameRunning = true;
+        waitingForShop = false;
+        shopSequenceActive = false;
+        removeAllModals();
+        player.vy = 0; player.vx = 0;
+        player.grounded = true;
+        player.height = NORMAL_HEIGHT;
+        player.crouching = false;
+    }
+
+    // Colisiones con altura variable
+    function handleCollisions() {
+        // Ajustar posición Y cuando se agacha/levanta para evitar quedar dentro del suelo
+        if (player.crouching && player.height === NORMAL_HEIGHT) {
+            // Transición a agachado: reducir altura y ajustar Y
+            player.y += (NORMAL_HEIGHT - CROUCH_HEIGHT);
+            player.height = CROUCH_HEIGHT;
+        } else if (!player.crouching && player.height === CROUCH_HEIGHT) {
+            // Volver a normal: aumentar altura, pero verificar que no choque con techo
+            let newY = player.y - (NORMAL_HEIGHT - CROUCH_HEIGHT);
+            // Colisión temporal con plataformas superiores
+            let collision = false;
+            for (let plat of platforms) {
+                if (player.x < plat.x + plat.w && player.x + player.width > plat.x &&
+                    newY + NORMAL_HEIGHT > plat.y && newY < plat.y + plat.h) {
+                    collision = true;
+                    break;
+                }
+            }
+            if (!collision && newY >= 0) {
+                player.y = newY;
+                player.height = NORMAL_HEIGHT;
+            } else {
+                // No puede levantarse, se mantiene agachado
+                player.crouching = true; // forzar mantener
+            }
+        }
+
+        // Movimiento horizontal
+        player.x += player.vx;
+        for (let plat of platforms) {
+            if (player.x < plat.x + plat.w && player.x + player.width > plat.x &&
+                player.y + player.height > plat.y && player.y < plat.y + plat.h) {
+                if (player.vx > 0) player.x = plat.x - player.width;
+                else if (player.vx < 0) player.x = plat.x + plat.w;
+            }
+        }
+        // Movimiento vertical
+        player.y += player.vy;
+        player.grounded = false;
+        for (let plat of platforms) {
+            if (player.x < plat.x + plat.w && player.x + player.width > plat.x &&
+                player.y + player.height > plat.y && player.y < plat.y + plat.h) {
+                if (player.vy >= 0 && (player.y + player.height - player.vy) <= plat.y + 12) {
+                    player.y = plat.y - player.height;
+                    player.vy = 0;
+                    player.grounded = true;
+                } else if (player.vy < 0) {
+                    player.y = plat.y + plat.h;
+                    player.vy = 0;
+                }
+            }
+        }
+        if (player.y + player.height > 460) resetLevel();
+        if (player.y < 0) player.y = 0;
+        if (player.x < 15) player.x = 15;
+        if (player.x + player.width > levelWidth) player.x = levelWidth - player.width;
+    }
+
+    function updateEnemies() {
+        for (let i=0; i<enemies.length; i++) {
+            let e = enemies[i];
+            e.x += e.speed * e.dir;
+            if (e.x > e.startX + e.range) { e.x = e.startX + e.range; e.dir = -1; }
+            if (e.x < e.startX - e.range) { e.x = e.startX - e.range; e.dir = 1; }
+            if (!waitingForShop && !shopSequenceActive && gameRunning &&
+                player.x < e.x + e.w && player.x + player.width > e.x &&
+                player.y < e.y + e.h && player.y + player.height > e.y) {
+                if (player.vy > 0 && player.y + player.height - player.vy <= e.y + 8) {
+                    enemies.splice(i,1);
+                    player.vy = -8;
+                    i--;
+                } else {
+                    resetLevel();
+                }
+            }
+        }
+    }
+
+    function resetLevel() { if (gameRunning) loadLevel(currentLevel); }
+
+    function checkGoal() {
+        if (!waitingForShop && !shopSequenceActive && gameRunning) {
+            if (player.x + player.width >= goalX - 10) {
+                waitingForShop = true;
+                gameRunning = false;
+                iniciarSecuenciaTienda();
+            }
+        }
+    }
+
+    // ---------- SECUENCIA DE TIENDA ----------
+    let pendingArticulos = null;
+    let pendingRequeridos = 0;
+
+    function iniciarSecuenciaTienda() {
+        shopSequenceActive = true;
+        if (currentLevel === 1) {
+            mostrarTendedero("Don TecnoBits", "🧑‍🔧", "¡Compra lo que necesites en mi tienda! Tenemos los mejores precios en accesorios para computadoras.", () => {
+                mostrarMision(1, "Misión 1: Adquiere todos los artículos que sirven para dar ENTRADA de información a tu computadora.", () => {
+                    pendingArticulos = generarArticulosTienda("entrada", 7);
+                    mostrarTiendaRealista(pendingArticulos, 7, "entrada", () => {
+                        mostrarRobotTransicion();
+                    });
+                });
+            });
+        } else {
+            mostrarTendedero("Doña Pixel", "👩‍💻", "¡Bienvenido de vuelta! Los mejores periféricos de salida te esperan.", () => {
+                mostrarMision(2, "Misión 2: Adquiere todos los artículos que sirven para dar SALIDA de información desde tu computadora.", () => {
+                    pendingArticulos = generarArticulosTienda("salida", 5);
+                    mostrarTiendaRealista(pendingArticulos, 5, "salida", () => {
+                        gameRunning = false;
+                        mostrarFinalFelicitaciones();
+                    });
+                });
+            });
+        }
+    }
+
+    function mostrarRobotTransicion() {
+        removeAllModals();
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-card">
+                <div class="robot-chat">
+                    <div class="robot-avatar">🤖✨</div>
+                    <div class="chat-text">
+                        <strong>🤖 Robo-Tec</strong><br>
+                        ¡Perfecto, ${playerName}! Ahora tengo los dispositivos de entrada.<br>
+                        <span style="color:#ff6b2b;">✅ Ratón, teclado y más listos.</span><br>
+                        Pero aún necesito los dispositivos para <strong>RECIBIR INFORMACIÓN</strong> del sistema de mi computadora.<br>
+                        ¡Vamos por los periféricos de SALIDA!
+                    </div>
+                </div>
+                <button class="btn-modal" id="continueToLevel2">🚀 Continuar misión</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('continueToLevel2').onclick = () => {
+            modal.remove();
+            currentLevel = 2;
+            document.getElementById('levelDisplay').innerText = "Nivel 2: Misión de Salida";
+            loadLevel(2);
+            gameRunning = true;
+            waitingForShop = false;
+            shopSequenceActive = false;
+        };
+    }
+
+    function removeAllModals() { document.querySelectorAll('.modal-overlay').forEach(el => el.remove()); }
+
+    function mostrarTendedero(nombre, avatar, mensaje, onContinue) {
+        removeAllModals();
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-card">
+                <div class="shopkeeper-chat">
+                    <div class="robot-avatar" style="font-size:70px;">${avatar}</div>
+                    <div class="chat-text" style="background:#fff2cf;">
+                        <strong>🧾 ${nombre}</strong><br>${mensaje}
+                    </div>
+                </div>
+                <button class="btn-modal" id="continueShopBtn">➡️ Entrar a la tienda</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('continueShopBtn').onclick = () => { modal.remove(); onContinue(); };
+    }
+
+    function mostrarMision(numMision, textoMision, onContinue) {
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-card" style="background:linear-gradient(145deg,#fff3e0,#ffe0b5);">
+                <h2 style="color:#c45100;">📜 MISIÓN ${numMision}</h2>
+                <p style="font-size:1.2rem;">${textoMision}</p>
+                <button class="btn-modal" id="acceptMissionBtn">🎯 Aceptar desafío</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('acceptMissionBtn').onclick = () => { modal.remove(); onContinue(); };
+    }
+
+    let selectedItemsIds = new Set();
+    let currentProducts = [];
+    let requiredAmount = 0;
+    let currentTypeRequired = "";
+    let onPurchaseSuccessCallback = null;
+
+    function mostrarTiendaRealista(productos, cantidadRequerida, tipoRequerido, onSuccess) {
+        currentProducts = productos;
+        requiredAmount = cantidadRequerida;
+        currentTypeRequired = tipoRequerido;
+        selectedItemsIds.clear();
+        onPurchaseSuccessCallback = onSuccess;
+
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="shop-window">
+                <div style="background:#ffb347; padding:15px; text-align:center; font-weight:bold; font-size:1.6rem; color:#2c1a0c;">🛒 ELECTRÓNICA MASTER 🛒</div>
+                <div class="shelf-background">
+                    <div style="background:#6b3e1a; width:100%; height:12px; border-radius:20px;"></div>
+                    <div class="products-shelf" id="realShelf"></div>
+                    <div style="background:#6b3e1a; width:100%; height:12px; border-radius:20px; margin-top:8px;"></div>
+                </div>
+                <div class="shop-footer">
+                    <button class="btn-modal" id="confirmPurchaseBtn">✅ COMPRAR SELECCIONADOS</button>
+                    <button class="btn-modal" id="clearSelectionBtn">🗑️ LIMPIAR</button>
+                </div>
+                <div id="shopStatus" class="message-area">📦 Haz clic en los productos. Debes elegir EXACTAMENTE ${cantidadRequerida} artículos de ${tipoRequerido === 'entrada' ? 'ENTRADA' : 'SALIDA'}.</div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        const shelfDiv = modal.querySelector('#realShelf');
+        function renderProducts() {
+            shelfDiv.innerHTML = '';
+            currentProducts.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = `product-item ${selectedItemsIds.has(prod.id) ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="product-icon">${prod.icono}</div>
+                    <div class="product-name">${prod.nombre}</div>
+                    <div class="product-price">${prod.precio}</div>
+                `;
+                card.addEventListener('click', () => {
+                    if (selectedItemsIds.has(prod.id)) selectedItemsIds.delete(prod.id);
+                    else selectedItemsIds.add(prod.id);
+                    renderProducts();
+                    actualizarMensaje(modal);
+                });
+                shelfDiv.appendChild(card);
+            });
+        }
+        renderProducts();
+
+        function actualizarMensaje(modalRef) {
+            const msg = modalRef.querySelector('#shopStatus');
+            const count = selectedItemsIds.size;
+            msg.innerHTML = `🛒 Llevas ${count} de ${requiredAmount} artículos. Solo válidos los de ${currentTypeRequired === 'entrada' ? 'ENTRADA' : 'SALIDA'}.`;
+        }
+
+        const confirmBtn = modal.querySelector('#confirmPurchaseBtn');
+        const clearBtn = modal.querySelector('#clearSelectionBtn');
+
+        confirmBtn.onclick = () => {
+            const selectedArray = Array.from(selectedItemsIds);
+            const correctIds = currentProducts.filter(p => p.tipo === currentTypeRequired).map(p => p.id);
+            const allValid = selectedArray.every(id => correctIds.includes(id));
+            const exactCount = selectedArray.length === requiredAmount;
+            if (allValid && exactCount) {
+                modal.remove();
+                shopSequenceActive = false;
+                if (onPurchaseSuccessCallback) onPurchaseSuccessCallback();
+            } else {
+                const msg = modal.querySelector('#shopStatus');
+                msg.style.background = "#ffb3b3";
+                if (!exactCount) msg.innerHTML = `❌ ERROR: Selecciona EXACTAMENTE ${requiredAmount} artículos. Has elegido ${selectedArray.length}.`;
+                else if (!allValid) msg.innerHTML = `❌ ERROR: Algunos productos no son de tipo ${currentTypeRequired.toUpperCase()}. Revisa.`;
+                setTimeout(() => { if(msg) msg.style.background = "#ffecb3"; }, 1500);
+            }
+        };
+        clearBtn.onclick = () => {
+            selectedItemsIds.clear();
+            renderProducts();
+            actualizarMensaje(modal);
+        };
+    }
+
+    function mostrarFinalFelicitaciones() {
+        removeAllModals();
+        const finalDiv = document.createElement('div');
+        finalDiv.className = 'modal-overlay';
+        finalDiv.innerHTML = `
+            <div class="modal-card final-message">
+                <div style="font-size:5rem;">🏆🤖🎉</div>
+                <h1 style="color:#1e4a2f;">¡FELICIDADES, ${playerName}!</h1>
+                <p style="font-size:1.3rem;">Completaste ambas misiones. Ayudaste al robot a tener sus periféricos de entrada y salida.</p>
+                <p style="background:#ffdd99; padding:15px; border-radius:40px;">📡 ¡Dominas las Tecnologías del Aprendizaje y la Comunicación!</p>
+                <button class="btn-modal" id="restartGameBtn">🔄 JUGAR DE NUEVO</button>
+            </div>
+        `;
+        document.body.appendChild(finalDiv);
+        document.getElementById('restartGameBtn').onclick = () => {
+            finalDiv.remove();
+            reiniciarJuegoCompleto();
+        };
+    }
+
+    function reiniciarJuegoCompleto() {
+        currentLevel = 1;
+        document.getElementById('levelDisplay').innerText = "Nivel 1: Ruta Electrónica";
+        loadLevel(1);
+        gameRunning = true;
+        waitingForShop = false;
+        shopSequenceActive = false;
+    }
+
+    // Dibujo con altura variable
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        cameraX = Math.min(Math.max(0, player.x + player.width/2 - canvas.width/2), levelWidth - canvas.width);
+        ctx.save();
+        ctx.translate(-cameraX, 0);
+        ctx.fillStyle = "#9ad7e6";
+        ctx.fillRect(0, 0, levelWidth, 450);
+        ctx.fillStyle = "#7bb54e";
+        for(let i=0;i<levelWidth+50;i+=40) ctx.fillRect(i, 430, 25, 12);
+        for(let p of platforms) {
+            ctx.fillStyle = "#b97f44";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = "#e0a46b";
+            ctx.fillRect(p.x+3, p.y-3, p.w-6, 5);
+        }
+        for(let e of enemies) {
+            if(e.type === "virus") { ctx.fillStyle = "#9b2f1f"; ctx.fillRect(e.x, e.y, e.w, e.h); ctx.fillStyle = "white"; ctx.fillRect(e.x+8, e.y+8, 5,5); ctx.fillRect(e.x+e.w-13, e.y+8,5,5); }
+            else if(e.type === "hacker") { ctx.fillStyle = "#2c5f8a"; ctx.fillRect(e.x, e.y, e.w, e.h); ctx.fillStyle = "#111"; ctx.fillRect(e.x+5, e.y+10,8,12); ctx.fillRect(e.x+e.w-13, e.y+10,8,12); }
+            else { ctx.fillStyle = "#6b3e1a"; ctx.fillRect(e.x, e.y, e.w, e.h); ctx.fillStyle = "#ffcc00"; ctx.fillRect(e.x+10, e.y+12,10,8); }
+        }
+        // robot jugador con altura variable
+        ctx.fillStyle = "#3a86ff";
+        ctx.fillRect(player.x, player.y, player.width, player.height);
+        ctx.fillStyle = "#ffb347";
+        ctx.fillRect(player.x+5, player.y-8, 20, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(player.x+6, player.y+8, 7, Math.min(7, player.height-10));
+        ctx.fillRect(player.x+17, player.y+8, 7, Math.min(7, player.height-10));
+        ctx.fillStyle = "#333";
+        ctx.fillRect(player.x+12, player.y+20, 6, Math.min(8, player.height-14));
+        ctx.fillStyle = "#ff4d6d";
+        ctx.fillRect(player.x+13, player.y-12, 4, 8);
+        // meta tienda
+        ctx.fillStyle = "#f4b642";
+        ctx.fillRect(goalX-15, 390, 50, 45);
+        ctx.fillStyle = "#fcd06e";
+        ctx.fillRect(goalX-8, 380, 36, 20);
+        ctx.font = "bold 18px monospace";
+        ctx.fillStyle = "#ff2a6d";
+        ctx.fillText("🛒", goalX-3, 418);
+        ctx.restore();
+        ctx.font = "bold 20px 'Poppins'";
+        ctx.fillStyle = "#1e2f2f";
+        ctx.fillText(`🤖 ${playerName}`, 15, 45);
+        ctx.fillText(`🏁 Tienda →`, canvas.width-120, 45);
+    }
+
+    function updatePhysics() {
+        if (!gameRunning || waitingForShop || shopSequenceActive) return;
+        // Movimiento (si está agachado, velocidad reducida opcional)
+        let speed = player.crouching ? 2.5 : 4.3;
+        if (keys.left) { player.vx = -speed; }
+        else if (keys.right) { player.vx = speed; }
+        else player.vx *= 0.87;
+        // Salto solo si no está agachado y está en suelo
+        if (keys.jump && player.grounded && !player.crouching) { 
+            player.vy = -9.2; 
+            player.grounded = false; 
+        }
+        // Gravedad
+        player.vy += 0.62;
+        handleCollisions();
+        updateEnemies();
+        checkGoal();
+        if (player.y + player.height > 470) resetLevel();
+    }
+
+    function gameLoop() { updatePhysics(); draw(); animationId = requestAnimationFrame(gameLoop); }
+
+    // Controles: flecha abajo para agacharse
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') keys.left = true;
+        if (e.key === 'ArrowRight') keys.right = true;
+        if (e.key === 'ArrowUp' || e.key === ' ') { keys.jump = true; e.preventDefault(); }
+        if (e.key === 'ArrowDown') { 
+            keys.down = true; 
+            if (player.grounded && !shopSequenceActive && gameRunning) {
+                player.crouching = true;
+            }
+            e.preventDefault();
+        }
+    });
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft') keys.left = false;
+        if (e.key === 'ArrowRight') keys.right = false;
+        if (e.key === 'ArrowUp' || e.key === ' ') keys.jump = false;
+        if (e.key === 'ArrowDown') { 
+            keys.down = false; 
+            player.crouching = false;
+        }
+    });
+
+    // Inicio del juego
+    function iniciarConRobot() {
+        const modalInicio = document.createElement('div');
+        modalInicio.className = 'modal-overlay';
+        modalInicio.innerHTML = `
+            <div class="modal-card">
+                <div class="robot-chat">
+                    <div class="robot-avatar">🤖💾⚡</div>
+                    <div class="chat-text">
+                        <strong>🤖 Robo-Tec</strong><br>
+                        ¡Hola! Me han comentado que conoces mucho sobre computadoras.<br>
+                        Necesito tu ayuda: acabo de recibir una CPU, pero no tengo ningún dispositivo para comunicarme o recibir información.<br>
+                        <span style="color:#ff6b2b;">¿Podrías ayudarme comprando los artículos en la tienda?</span>
+                    </div>
+                </div>
+                <button class="btn-modal" id="acceptHelpBtn">💡 ¡Acepto ayudar!</button>
+            </div>
+        `;
+        document.body.appendChild(modalInicio);
+        const btn = document.getElementById('acceptHelpBtn');
+        if (btn) btn.addEventListener('click', () => { modalInicio.remove(); pedirNombre(); });
+    }
+
+    function pedirNombre() {
+        const nameModal = document.createElement('div');
+        nameModal.className = 'modal-overlay';
+        nameModal.innerHTML = `
+            <div class="modal-card">
+                <h2>📝 Ingresa tu nombre</h2>
+                <input type="text" id="studentName" style="padding:14px; font-size:1rem; border-radius:60px; border:2px solid #ff914d; width:80%; text-align:center; background:#fffef0;">
+                <button class="btn-modal" id="confirmNameBtn">🚀 Comenzar aventura</button>
+            </div>
+        `;
+        document.body.appendChild(nameModal);
+        const confirmBtn = document.getElementById('confirmNameBtn');
+        if (confirmBtn) {
+            confirmBtn.onclick = () => {
+                let nombre = document.getElementById('studentName').value.trim();
+                if (nombre === "") nombre = "TechHero";
+                playerName = nombre;
+                document.getElementById('playerNameDisplay').innerHTML = `🤖 ${playerName}`;
+                nameModal.remove();
+                loadLevel(1);
+                gameRunning = true;
+                animationId = requestAnimationFrame(gameLoop);
+            };
+        }
+    }
+
+    iniciarConRobot();
+</script>
+</body>
+</html>
